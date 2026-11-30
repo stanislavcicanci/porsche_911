@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Porsche 911</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ease: cubic-bezier(.77, 0, .18, 1); --red: #c8102e; --dur: 970ms; --delay: 5000ms; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #111; color: #fff; font-family: Inter, "Helvetica Neue", Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+  .slide { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 0 0 100%); transition: clip-path var(--dur) var(--ease); }
+  .slide.on { clip-path: inset(0); }
+  .nt, .nt .L { transition: none !important; }
+  .scene { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+  .L { position: absolute; transform: translate3d(calc(var(--k, 0) * var(--p) * 1px), 0, 0); transition: transform var(--dur) var(--ease); will-change: transform; }
+  .ttl { left: 0; width: 1440px; text-align: center; font: 800 var(--fs, 300px)/1 Inter, Arial, sans-serif; letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 4px 40px rgba(0, 0, 0, .18); }
+  .L img { display: block; width: 100%; height: auto; object-fit: contain; user-select: none; }
+  .L svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .f { animation: float var(--d, 4s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+  .b .f { filter: blur(14px); opacity: .7; }
+  .hero { left: 180px; top: 285px; width: 1080px; }
+
+  @keyframes float { from { transform: translateY(-7px) rotate(-3deg); } to { transform: translateY(7px) rotate(3deg); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: calc(26px + env(safe-area-inset-top, 0px)) 40px 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; animation: fade 1s .3s both; }
+  .logo { font-weight: 700; letter-spacing: .42em; font-size: 14px; }
+  nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 36px; }
+  .tab, .r a { background: none; border: 0; color: #fff; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-decoration: none; position: relative; padding: 8px 0; opacity: .75; transition: opacity .3s; }
+  .tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+  .tab.a { opacity: 1; }
+  .tab.a::after { transform: scaleX(1); }
+  .tab:hover, .r a:hover { opacity: 1; }
+  .r { display: flex; gap: 28px; }
+
+  #progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 11; background: rgba(255, 255, 255, .12); }
+  #progress b { position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
+  #progress b.run { animation: fill var(--delay) linear forwards; }
+
+  footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 0 40px calc(32px + env(safe-area-inset-bottom, 0px)); animation: rise 1s .3s both; }
+  .grp { display: flex; align-items: center; gap: 14px; }
+  .grp.end { justify-content: flex-end; }
+  .count { font-size: 12px; letter-spacing: .2em; font-variant-numeric: tabular-nums; opacity: .8; min-width: 70px; }
+  .count em { font-style: normal; opacity: .5; }
+  .ar { width: 48px; height: 48px; background: none; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; }
+  .ar svg { width: 36px; transition: transform .35s; }
+  .ar.p:hover svg { transform: translateX(-6px); }
+  .ar.n:hover svg { transform: translateX(6px); }
+  .ar.pl { border: 1px solid rgba(255, 255, 255, .5); border-radius: 50%; width: 40px; height: 40px; transition: background .3s; }
+  .ar.pl:hover { background: rgba(255, 255, 255, .14); }
+  .ar.pl svg { width: 14px; }
+  .ar.pl .i-play { display: none; }
+  .ar.pl.off .i-play { display: block; }
+  .ar.pl.off .i-pause { display: none; }
+
+  .info { display: flex; align-items: flex-end; gap: 44px; padding-bottom: 6px; }
+  .st { text-align: center; animation: rise .7s both; }
+  .st:nth-child(2) { animation-delay: .08s; }
+  .st:nth-child(3) { animation-delay: .16s; }
+  .st b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .st b small { font-size: 12px; font-weight: 500; letter-spacing: .08em; margin-left: 3px; opacity: .6; }
+  .st span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; opacity: .6; }
+  .cta { grid-column: 1 / -1; justify-self: center; order: 2; margin-top: 18px; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #fff; text-decoration: none; opacity: .75; border-bottom: 1px solid rgba(255, 255, 255, .5); padding-bottom: 4px; transition: opacity .3s; }
+  .cta:hover { opacity: 1; }
+
+  @media (max-width: 900px) {
+    .r { display: none; }
+    header { justify-content: center; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 0; flex-direction: column; gap: 8px; }
+    nav { position: static; transform: none; gap: 16px; }
+    .tab { font-size: 10px; padding: 10px 0; }
+    footer { padding: 0 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .info { gap: 24px; }
+    .st b { font-size: 22px; }
+    .hero { left: 220px; top: 310px; width: 1000px; }
+  }
+  @media (max-width: 700px) {
+    .b, .x { display: none; }
+    .info { display: none; }
+    footer { grid-template-columns: 1fr 1fr; }
+    .cta { grid-row: 2; }
+  }
+
+  #ld { position: fixed; inset: 0; z-index: 100; background: #0b0b0c; display: grid; place-items: center; clip-path: inset(0); transition: clip-path 900ms var(--ease); }
+  #ld.out { clip-path: inset(0 0 100% 0); pointer-events: none; }
+  .ld-in { width: min(440px, 72vw); display: flex; flex-direction: column; align-items: center; transition: transform 900ms var(--ease), opacity 500ms; }
+  #ld.out .ld-in { transform: translateY(-60px); opacity: 0; }
+  .ld-logo { font-weight: 700; letter-spacing: .42em; margin-right: -.42em; font-size: 14px; text-transform: uppercase; animation: fade .8s both; }
+  .ld-n { margin: 28px 0 30px; font: 800 clamp(88px, 17vw, 190px)/1 Inter, Arial, sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; animation: fade .8s .15s both; }
+  .ld-n i { font-style: normal; font-weight: 500; font-size: .2em; letter-spacing: 0; margin-left: .3em; opacity: .5; }
+  .ld-bar { position: relative; width: 100%; height: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+  .ld-bar b { position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
+  .ld-bar b::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 56px; background: linear-gradient(90deg, transparent, var(--red)); }
+  .ld-t { margin-top: 22px; font-size: 11px; letter-spacing: .3em; margin-right: -.3em; text-transform: uppercase; opacity: .55; animation: fade .8s .3s both; }
+  body.ld header, body.ld footer { animation-play-state: paused; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { --dur: .01ms; }
+    .f, .st { animation: none; }
+  }
+</style>
+</head>
+<body class="ld">
+
+<div id="ld" role="status" aria-label="Loading">
+  <div class="ld-in">
+    <div class="ld-logo">Porsche</div>
+    <div class="ld-n"><span id="ldn">0</span><i>%</i></div>
+    <div class="ld-bar"><b id="ldb"></b></div>
+    <div class="ld-t">Loading the 911</div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </linearGradient>
+    <radialGradient id="gs">
+      <stop offset="0" stop-color="#000" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="cf" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#1a1a1c"/>
+      <rect width="5" height="5" fill="#2c2c30"/>
+      <rect x="5" y="5" width="5" height="5" fill="#2c2c30"/>
+    </pattern>
+    <symbol id="wheel" viewBox="-50 -50 100 100">
+      <circle r="50" fill="#0b0b0c"/>
+      <circle r="47" fill="none" stroke="#222" stroke-width="2"/>
+      <circle r="36" fill="#0a0a0a"/>
+      <circle r="27" fill="#8c9096"/>
+      <circle r="22" fill="#0a0a0a"/>
+      <path d="M12 -26 A28 28 0 0 1 26 -12 L20 -8 A20 20 0 0 0 10 -19Z" fill="#c8102e"/>
+      <g stroke="currentColor" stroke-width="6" stroke-linecap="round">
+        <path id="sp" d="M0 0L0 -33"/>
+        <use href="#sp" transform="rotate(72)"/>
+        <use href="#sp" transform="rotate(144)"/>
+        <use href="#sp" transform="rotate(216)"/>
+        <use href="#sp" transform="rotate(288)"/>
+      </g>
+      <circle r="35" fill="none" stroke="currentColor" stroke-width="3"/>
+      <circle r="8" fill="currentColor"/>
+      <circle r="3" fill="#111"/>
+    </symbol>
+    <symbol id="disc" viewBox="-50 -50 100 100">
+      <circle r="48" fill="#8d9096"/>
+      <circle r="48" fill="none" stroke="#d6d8dc" stroke-width="2"/>
+      <circle r="36" fill="none" stroke="#2a2b2e" stroke-width="6" stroke-dasharray="2.2 6"/>
+      <circle r="22" fill="#2c2d30"/>
+      <circle r="9" fill="#9a9da3"/>
+      <path d="M-44 -22 A49 49 0 0 1 -6 -48 L-8 -34 A36 36 0 0 0 -33 -17Z" fill="#c8102e"/>
+    </symbol>
+    <symbol id="carbon" viewBox="0 0 100 60">
+      <rect width="100" height="60" rx="8" fill="url(#cf)"/>
+      <rect width="100" height="60" rx="8" fill="url(#sh)"/>
+    </symbol>
+    <symbol id="wing" viewBox="0 0 120 60">
+      <path d="M4 18 Q60 -2 116 18 L116 28 Q60 12 4 28Z" fill="url(#cf)"/>
+      <path d="M4 18 Q60 -2 116 18" fill="none" stroke="#555" stroke-width="1.5"/>
+      <path d="M8 10H18V56H8ZM102 10H112V56H102Z" fill="#202022"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="progress" aria-hidden="true"><b id="pbar"></b></div>
+
+<header>
+  <div class="logo">Porsche</div>
+  <nav id="nav" aria-label="Models"></nav>
+  <div class="r"><a href="#">Explore</a><a href="#">Configurator</a></div>
+</header>
+
+<main id="stage" aria-live="polite"></main>
+
+<footer>
+  <div class="grp">
+    <button class="ar p" id="pv" aria-label="Previous model"><svg viewBox="0 0 36 12" fill="none" stroke="currentColor" stroke-width="1"><path d="M36 6H1M6 1L1 6l5 5"/></svg></button>
+    <div class="count" id="ct"></div>
+  </div>
+  <div class="info" id="info"></div>
+  <div class="grp end">
+    <button class="ar pl" id="pp" aria-label="Pause autoplay">
+      <svg class="i-pause" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="3.4" height="12"/><rect x="8.6" y="1" width="3.4" height="12"/></svg>
+      <svg class="i-play" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1l10 6-10 6z"/></svg>
+    </button>
+    <button class="ar n" id="nx" aria-label="Next model"><svg viewBox="0 0 36 12" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 6h35M30 1l5 5-5 5"/></svg></button>
+  </div>
+  <a class="cta" href="#">Discover the 911</a>
+</footer>
+
+<script>
+const MODELS = [
+  { name: "GT3 RS",      bg: "#252629", color: "#f4f4f2", rim: "#c9a24a", hp: 525, sec: 3.2, kmh: 296 },
+  { name: "Turbo S",     bg: "#B9B8B3", color: "#1c1e23", rim: "#c4c7cc", hp: 640, sec: 2.7, kmh: 322 },
+  { name: "GT3",         bg: "#AAA49B", color: "#c1121f", rim: "#2a2a2c", hp: 510, sec: 3.4, kmh: 311 },
+  { name: "Carrera GTS", bg: "#242E40", color: "#f0bf00", rim: "#15171a", hp: 532, sec: 3.0, kmh: 312 }
+];
+
+const A = "https://teile.com/img/wheels/992/rims/992601025GROS8-21fl.png";
+const B = "https://a.storyblok.com/f/322327/1940x792/cbfae8604e/cz20modtd0021-1-911-carrera-engine.png/m/1003x408/smart/filters:format(avif)";
+const C = "https://trakracer.eu/cdn/shop/files/CSLElitePorscheVisionGT-3_3500x.png?v=1791162389";
+const D = "https://www.or24.de/media/1a/2b/df/1783314799/original-porsche-felgen-sommer-und-winterkomplettraeder.webp?ts=1783314799";
+const E = "https://a.storyblok.com/f/322327/1940x792/84144157a8/cz20v00gr0026-911-carrera-pdk.png/m/1003x408/smart/filters:format(avif)";
+
+const IMAGES = [
+  { car: "https://res.cloudinary.com/dmwcbhehi/image/upload/c_thumb,w_3840,g_center/f_auto/q_auto/v1/2025_PORSCHE_MOTORSPORT_06_x5epra?_a=BAVMn6ID0", parts: [A, B, C, D, E, A, C] },
+  { car: "https://www.sportcar-center.com/photos/cars/custom/456405_5PNaIMT0p21d1TJfsHBa4ebwrjVFDeGj.jpg.optimized.png", parts: [E, A, D, C, B, A, E] },
+  { car: "https://www.sportcar-center.com/photos/cars/custom/444402_AiAkJlEqDshLcceDmTyG4ItY72yMyvNY.jpg.optimized.png", parts: [C, D, B, A, C, E, D] },
+  { car: "https://porsche-vietnam.vn/wp-content/uploads/2025/02/992-2nd-c2-gts-modelimage-sideshot-840x473.png", parts: [D, C, A, B, E, C, A] }
+];
+
+const SLOTS = [[1150, 520, 230], [200, 560, 200], [1060, 180, 200], [130, 200, 170], [330, 720, 150]];
+const ORDER = [
+  ["wheel", "disc", "carbon", "wheel", "wing"],
+  ["disc", "wheel", "wing", "carbon", "wheel"],
+  ["carbon", "wheel", "disc", "wing", "wheel"],
+  ["wing", "disc", "wheel", "wheel", "carbon"]
+];
+const PARALLAX = [260, 320, 380, 300, 420];
+const VIEWBOX = { carbon: "0 0 100 60", wing: "0 0 120 60", wheel: "-50 -50 100 100", disc: "-50 -50 100 100" };
+const DELAY = 5000;
+
+const $ = id => document.getElementById(id);
+const stage = $("stage"), nav = $("nav"), info = $("info"), counter = $("ct"), pbar = $("pbar"), playBtn = $("pp");
+const reflow = () => stage.offsetWidth;
+const pad = n => String(n).padStart(2, "0");
+
+const img = url => `<img src="${url}" alt="" draggable="false">`;
+
+const drawCar = (model, i) => IMAGES[i].car ? img(IMAGES[i].car) : `
+  <svg viewBox="0 0 800 262">
+    <ellipse cx="400" cy="238" rx="390" ry="16" fill="url(#gs)"/>
+    <path d="M38 196C36 164 58 152 98 146L188 130C232 94 300 70 400 68C500 66 572 84 622 120L722 140C762 148 776 166 776 192V204H38Z" fill="${model.color}"/>
+    <path d="M38 196C36 164 58 152 98 146L188 130C232 94 300 70 400 68C500 66 572 84 622 120L722 140C762 148 776 166 776 192V204H38Z" fill="url(#sh)"/>
+    <path d="M214 128C252 100 312 82 400 80C480 79 536 92 578 120Z" fill="#14161a" opacity=".9"/>
+    <path d="M700 150L760 160 748 172 698 162Z" fill="#14161a" opacity=".7"/>
+    <circle cx="190" cy="190" r="62" fill="#0a0a0b"/>
+    <circle cx="610" cy="190" r="62" fill="#0a0a0b"/>
+    <use href="#wheel" x="134" y="134" width="112" height="112" style="color:${model.rim}"/>
+    <use href="#wheel" x="554" y="134" width="112" height="112" style="color:${model.rim}"/>
+  </svg>`;
+
+const drawPart = (type, rim, i, j) => IMAGES[i].parts[j]
+  ? img(IMAGES[i].parts[j])
+  : `<svg viewBox="${VIEWBOX[type]}" style="${type === "wheel" ? "color:" + rim : ""}"><use href="#${type}"/></svg>`;
+
+const slides = MODELS.map((m, i) => {
+  const el = document.createElement("section");
+  el.className = "slide";
+  el.style.background = m.bg;
+  el.setAttribute("aria-label", `Porsche 911 ${m.name}`);
+
+  let html = `<div class="scene">
+    <div class="L ttl" style="--p:90">${m.name}</div>
+    <div class="L hero" style="--p:150">${drawCar(m, i)}</div>`;
+
+  SLOTS.forEach(([x, y, w], j) => {
+    html += `<div class="L ${j > 2 ? "x" : ""}" style="--p:${PARALLAX[j]};left:${x}px;top:${y}px;width:${w}px">
+      <div class="f" style="--d:${3.5 + j * .3}s;--dl:-${j}s">${drawPart(ORDER[i][j], m.rim, i, j)}</div></div>`;
+  });
+
+  [[-90, 640, 380, ORDER[i][1] === "disc" ? "disc" : "wheel"], [1190, -70, 340, "carbon"]].forEach(([x, y, w, type], j) => {
+    html += `<div class="L b" style="--p:${500 + j * 60};left:${x}px;top:${y}px;width:${w}px">
+      <div class="f" style="--d:5s">${drawPart(type, m.rim, i, 5 + j)}</div></div>`;
+  });
+
+  el.innerHTML = html + "</div>";
+  el.querySelectorAll("img").forEach(im => im.setAttribute("aria-hidden", "true"));
+  el.style.setProperty("--rim", m.rim);
+  stage.appendChild(el);
+
+  const tab = document.createElement("button");
+  tab.className = "tab";
+  tab.textContent = m.name;
+  tab.onclick = () => userGo(i);
+  nav.appendChild(tab);
+  return el;
+});
+
+const tabs = [...nav.children];
+
+function layout() {
+  const w = innerWidth, h = innerHeight, mobile = w < 700;
+  const u = mobile ? w / 780 : Math.min(w / 1440, h / 900);
+  slides.forEach((el, i) => {
+    const scene = el.firstElementChild;
+    const fs = Math.min(340, (mobile ? 740 : 1250) / (MODELS[i].name.length * .58));
+    scene.style.transform = `translate(${(w - 1440 * u) / 2}px, ${(h - 900 * u) / 2}px) scale(${u})`;
+    scene.style.setProperty("--fs", fs + "px");
+    scene.firstElementChild.style.top = (mobile ? 400 : 410) - fs / 2 + "px";
+  });
+}
+addEventListener("resize", layout);
+layout();
+
+let current = 0, busy = false, playing = true, loading = true, timer;
+
+function renderInfo(i) {
+  const m = MODELS[i];
+  info.innerHTML = `
+    <div class="st"><b>${m.hp}<small>HP</small></b><span>Power</span></div>
+    <div class="st"><b>${m.sec.toFixed(1)}<small>S</small></b><span>0–100 km/h</span></div>
+    <div class="st"><b>${m.kmh}<small>KM/H</small></b><span>Top speed</span></div>`;
+  counter.innerHTML = `${pad(i + 1)} <em>/ ${pad(MODELS.length)}</em>`;
+  tabs.forEach((t, j) => {
+    t.classList.toggle("a", j === i);
+    t.setAttribute("aria-current", j === i ? "true" : "false");
+  });
+}
+
+function arm() {
+  clearTimeout(timer);
+  pbar.classList.remove("run");
+  reflow();
+  if (!playing || loading || document.hidden) return;
+  pbar.classList.add("run");
+  timer = setTimeout(() => go(current + 1, 1), DELAY);
+}
+
+function go(n, dir) {
+  const total = MODELS.length;
+  n = (n + total) % total;
+  if (busy || n === current) return;
+  busy = true;
+  dir = dir || (n > current || (current === total - 1 && n === 0) ? 1 : -1);
+
+  const incoming = slides[n], outgoing = slides[current];
+  incoming.classList.add("nt");
+  incoming.style.zIndex = 2;
+  outgoing.style.zIndex = 1;
+  incoming.style.clipPath = dir > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+  incoming.style.setProperty("--k", dir);
+  reflow();
+
+  incoming.classList.remove("nt");
+  incoming.style.clipPath = "inset(0)";
+  incoming.style.setProperty("--k", 0);
+  outgoing.style.setProperty("--k", -dir * .6);
+
+  current = n;
+  renderInfo(n);
+  arm();
+
+  setTimeout(() => {
+    outgoing.classList.add("nt");
+    outgoing.style.clipPath = "inset(0 0 0 100%)";
+    outgoing.style.setProperty("--k", 0);
+    reflow();
+    outgoing.classList.remove("nt");
+    outgoing.style.clipPath = "";
+    busy = false;
+  }, 990);
+}
+
+const userGo = (i, dir) => go(i, dir);
+
+function togglePlay() {
+  playing = !playing;
+  playBtn.classList.toggle("off", !playing);
+  playBtn.setAttribute("aria-label", playing ? "Pause autoplay" : "Resume autoplay");
+  arm();
+}
+
+$("nx").onclick = () => userGo(current + 1, 1);
+$("pv").onclick = () => userGo(current - 1, -1);
+playBtn.onclick = togglePlay;
+document.addEventListener("visibilitychange", arm);
+
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") userGo(current + 1, 1);
+  else if (e.key === "ArrowLeft") userGo(current - 1, -1);
+  else if (e.key === " " && e.target === document.body) { e.preventDefault(); togglePlay(); }
+  else if (/^[1-9]$/.test(e.key) && +e.key <= MODELS.length) userGo(+e.key - 1);
+});
+
+let touchX = null;
+addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", e => {
+  if (touchX == null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) > 50) userGo(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+});
+
+const first = slides[0];
+first.classList.add("nt");
+first.style.clipPath = "inset(0)";
+first.style.setProperty("--k", 1);
+reflow();
+first.classList.remove("nt");
+first.style.setProperty("--k", 0);
+renderInfo(0);
+
+(() => {
+  const urls = [...new Set(IMAGES.flatMap(o => [o.car, ...o.parts]).filter(Boolean))];
+  const loader = $("ld"), label = $("ldn"), bar = $("ldb");
+  let done = 0, shown = 0, finished = false;
+  const start = performance.now();
+
+  urls.forEach(u => {
+    const im = new Image();
+    im.onload = im.onerror = () => done++;
+    im.src = u;
+  });
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    label.textContent = "100";
+    bar.style.transform = "scaleX(1)";
+    setTimeout(() => {
+      loader.classList.add("out");
+      document.body.classList.remove("ld");
+      loading = false;
+      arm();
+      setTimeout(() => loader.remove(), 1000);
+    }, 350);
+  }
+
+  function tick() {
+    const elapsed = performance.now() - start;
+    const real = urls.length && elapsed < 7000 ? done / urls.length : 1;
+    shown += (Math.min(real, elapsed / 1800) - shown) * .1;
+    label.textContent = Math.min(99, Math.round(shown * 100));
+    bar.style.transform = `scaleX(${shown})`;
+    if (real >= 1 && elapsed >= 1800 && shown > .985) finish();
+    else requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
